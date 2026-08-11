@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lolly Quiz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap');
+
+  :root {
+    --bg: #070B14;
+    --surface: #10182A;
+    --surface-2: #17223A;
+    --line: #202D48;
+    --primary: #3B7CF6;
+    --primary-deep: #1B3A8A;
+    --primary-soft: #172645;
+    --text: #EAF0FF;
+    --muted: #8593AD;
+    --success: #34D399;
+    --success-bg: #0F2C24;
+    --danger: #F0576B;
+    --danger-bg: #2E1420;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #05070C;
+    display: flex;
+    justify-content: center;
+    padding: 24px 12px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .lolly-root {
+    width: 100%;
+    max-width: 980px;
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(59,124,246,0.10), transparent 40%),
+      radial-gradient(circle at 90% 90%, rgba(59,124,246,0.06), transparent 45%);
+  }
+
+  .lolly-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .lolly-brand { display: flex; align-items: center; gap: 10px; }
+  .lolly-brand-name {
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: 0.2px;
+  }
+  .lolly-brand-name span { color: var(--primary); }
+
+  .lolly-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 4px;
+    border-radius: 999px;
+  }
+  .lolly-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s ease;
+  }
+  .lolly-tab.active { background: var(--primary); color: #05070C; }
+  .lolly-tab:not(.active):hover { color: var(--text); }
+
+  .lolly-body { padding: 22px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ---------- BUILD TAB ---------- */
+  .build-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 760px) { .build-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+  .panel-title {
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+  }
+  .panel-title .count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .lolly-textarea {
+    width: 100%;
+    min-height: 320px;
+    resize: vertical;
+    background: #0B111E;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    padding: 14px;
+    outline: none;
+  }
+  .lolly-textarea:focus { border-color: var(--primary); }
+  .lolly-textarea::placeholder { color: var(--muted); }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 12.5px;
+    border-radius: 9px;
+    padding: 9px 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    transition: all .15s ease;
+  }
+  .btn:hover { border-color: var(--primary); }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #05070C; }
+  .btn.primary:hover { background: #5891f8; }
+  .btn.ghost { background: transparent; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .hint { font-size: 11.5px; color: var(--muted); margin-top: 10px; line-height: 1.6; }
+  .hint code {
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--primary);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .qlist { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; padding-right: 2px; }
+  .qcard { background: #0B111E; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .qcard-num { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--primary); margin-bottom: 4px; display: block; }
+  .qcard-q { font-size: 13.5px; font-weight: 600; margin-bottom: 8px; }
+  .qcard-opts { display: flex; flex-direction: column; gap: 5px; }
+  .qcard-opt { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); padding: 5px 8px; border-radius: 6px; }
+  .qcard-opt.correct { color: var(--success); background: var(--success-bg); }
+  .qcard-opt .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); flex-shrink: 0; }
+  .qcard-opt.correct .dot { background: var(--success); }
+
+  .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+  .empty svg { opacity: 0.5; margin-bottom: 10px; }
+  .empty-title { font-family: 'Baloo 2', sans-serif; color: var(--text); font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+
+  /* ---------- PREVIEW TAB ---------- */
+  .preview-wrap { display: flex; justify-content: center; padding: 10px 0 20px; }
+  .phone {
+    width: 340px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 34px;
+    padding: 14px;
+    position: relative;
+    box-shadow: 0 0 0 6px #0B111E;
+  }
+  .phone-screen {
+    background: #0B111E;
+    border-radius: 22px;
+    padding: 18px 16px 20px;
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .phone-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(135deg, rgba(59,124,246,0.05) 0 2px, transparent 2px 26px);
+    pointer-events: none;
+  }
+  .phone-status { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .phone-status-brand { display: flex; align-items: center; gap: 6px; font-family: 'Baloo 2', sans-serif; font-weight: 600; font-size: 13px; }
+
+  .swirlring { position: relative; display: flex; align-items: center; justify-content: center; }
+  .swirlring-label { position: absolute; display: flex; flex-direction: column; align-items: center; }
+  .swirlring-num { font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 13px; color: var(--text); }
+  .swirlring-sub { font-size: 9px; color: var(--muted); margin-top: 1px; }
+
+  .quiz-card {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+  }
+  .quiz-q { font-family: 'Baloo 2', sans-serif; font-weight: 600; font-size: 16px; line-height: 1.4; margin-bottom: 16px; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 9px; flex: 1; }
+  .quiz-opt {
+    text-align: left;
+    background: #0B111E;
+    border: 1.5px solid var(--line);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 12px 14px;
+    border-radius: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all .12s ease;
+  }
+  .quiz-opt:hover { border-color: var(--primary); }
+  .quiz-opt.selected { border-color: var(--primary); background: var(--primary-soft); }
+
+  .quiz-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+  .quiz-nav-btn {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--text);
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .quiz-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .quiz-primary-btn {
+    background: var(--primary);
+    color: #05070C;
+    border: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 11px 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .quiz-primary-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .results {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+    z-index: 1;
+    overflow-y: auto;
+    padding: 4px 2px 6px;
+  }
+  .results-title { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 18px; }
+  .results-sub { font-size: 12.5px; color: var(--muted); }
+
+  .review-list { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+  .review-item { display: flex; gap: 9px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; }
+  .review-icon {
+    width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--success-bg); color: var(--success); margin-top: 1px;
+  }
+  .review-icon.wrong { background: var(--danger-bg); color: var(--danger); }
+  .review-q { font-size: 12.5px; font-weight: 600; margin-bottom: 2px; }
+  .review-answer { font-size: 11.5px; color: var(--success); }
+  .review-answer.wrong { color: var(--danger); }
+
+  .noq { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 12px; text-align: center; z-index: 1; }
+</style>
+</head>
+<body>
+
+<div class="lolly-root">
+  <div class="lolly-nav">
+    <div class="lolly-brand" id="brandMark"></div>
+    <div class="lolly-tabs">
+      <button class="lolly-tab active" id="tabBuildBtn" data-tab="build"></button>
+      <button class="lolly-tab" id="tabPreviewBtn" data-tab="preview"></button>
+    </div>
+  </div>
+
+  <div class="lolly-body">
+    <div class="view active" id="view-build">
+      <div class="build-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Paste your questions</span>
+          </div>
+          <textarea class="lolly-textarea" id="rawInput" placeholder="Paste or type your quiz here.
+
+What does HTML stand for?
+* HyperText Markup Language
+Hyperlink Text Markup Language
+HighText Machine Language"></textarea>
+          <div class="btn-row">
+            <button class="btn primary" id="loadExampleBtn"></button>
+            <button class="btn" id="importBtn">Import .txt</button>
+            <input type="file" id="fileInput" accept=".txt,.md" style="display:none" />
+            <button class="btn ghost" id="clearBtn" disabled></button>
+          </div>
+          <div class="hint">
+            One question per block, separated by a blank line. First line is the question. Mark
+            the correct option with <code>*</code> at the start of the line. Unmarked options are
+            treated as wrong answers. A JSON array of <code>{question, options, answer}</code>
+            objects works too — paste it as is.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Live preview <span class="count" id="qCount">0</span></span>
+            <button class="btn primary" id="takeQuizBtn" disabled></button>
+          </div>
+          <div id="qListWrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="view-preview">
+      <div class="preview-wrap">
+        <div class="phone">
+          <div class="phone-screen" id="phoneScreen"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ICONS = {
+    paste: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>',
+    eye: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    x: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    chevronLeft: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+    chevronRight: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+    trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    rotate: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
+    list: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>'
+  };
+
+  function lollyMark(size) {
+    size = size || 26;
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 40 40" fill="none">' +
+      '<circle cx="18" cy="16" r="13" fill="#0B1220" stroke="#3B7CF6" stroke-width="2"/>' +
+      '<path d="M18 16 A6 6 0 1 1 24 10" stroke="#3B7CF6" stroke-width="2" stroke-linecap="round" fill="none"/>' +
+      '<path d="M18 16 A3.4 3.4 0 1 0 21.4 12.6" stroke="#5B93F9" stroke-width="1.6" stroke-linecap="round" fill="none"/>' +
+      '<line x1="24" y1="26" x2="30" y2="37" stroke="#3B7CF6" stroke-width="2.4" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  function swirlRing(progress, size, label, sub) {
+    size = size || 88;
+    const r = 38, c = 2 * Math.PI * r;
+    const dash = c * Math.max(0, Math.min(1, progress));
+    const gradId = 'lg' + Math.random().toString(36).slice(2, 8);
+    return '<div class="swirlring" style="width:' + size + 'px;height:' + size + 'px;">' +
+      '<svg width="' + size + '" height="' + size + '" viewBox="0 0 88 88">' +
+      '<circle cx="44" cy="44" r="' + r + '" fill="none" stroke="#182238" stroke-width="7"/>' +
+      '<circle cx="44" cy="44" r="' + r + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + dash + ' ' + (c - dash) + '" transform="rotate(-90 44 44)"/>' +
+      '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3B7CF6"/><stop offset="100%" stop-color="#7EA6FA"/></linearGradient></defs>' +
+      '</svg>' +
+      '<div class="swirlring-label"><span class="swirlring-num">' + label + '</span>' +
+      (sub ? '<span class="swirlring-sub">' + sub + '</span>' : '') + '</div></div>';
+  }
+
+  const EXAMPLE = "What does HTML stand for?\n* HyperText Markup Language\nHyperlink Text Markup Language\nHighText Machine Language\nHyperText Machine Language\n\nWhich planet is known as the Red Planet?\nVenus\n* Mars\nJupiter\nSaturn\n\n2 + 2 x 2 equals?\n* 6\n8\n4\n10";
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function parseJsonQuestions(raw) {
+    let data;
+    try { data = JSON.parse(raw); } catch { return null; }
+    if (!Array.isArray(data)) return null;
+    const out = data.map((item, i) => {
+      if (!item || typeof item !== 'object') return null;
+      const question = item.question ?? item.q ?? item.text;
+      const rawOptions = item.options ?? item.choices ?? item.answers;
+      if (!question || !Array.isArray(rawOptions)) return null;
+      let correctIndex = -1;
+      if (typeof item.answer === 'number') correctIndex = item.answer;
+      else if (typeof item.correct === 'number') correctIndex = item.correct;
+      else if (typeof item.answerIndex === 'number') correctIndex = item.answerIndex;
+      else if (typeof item.answer === 'string') {
+        correctIndex = rawOptions.findIndex((o) => String(o).trim().toLowerCase() === item.answer.trim().toLowerCase());
+      }
+      const options = rawOptions.map((text, oi) => ({
+        text: typeof text === 'object' ? (text.text ?? String(text)) : String(text),
+        correct: oi === correctIndex || (typeof text === 'object' && (text.correct === true || text.isCorrect === true))
+      }));
+      if (!options.some((o) => o.correct)) options[0].correct = true;
+      return { id: i, question: String(question), options };
+    }).filter(Boolean);
+    return out.length ? out : null;
+  }
+
+  function parseTextQuestions(raw) {
+    const blocks = raw.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+    return blocks.map((block, i) => {
+      const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+      if (lines.length < 2) return null;
+      const question = lines[0];
+      const options = lines.slice(1).map((line) => ({
+        text: line.replace(/^\*\s?/, '').trim(),
+        correct: line.startsWith('*')
+      }));
+      if (!options.some((o) => o.correct)) options[0].correct = true;
+      return { id: i, question, options };
+    }).filter(Boolean);
+  }
+
+  function parseQuestions(raw) {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+      const jsonResult = parseJsonQuestions(trimmed);
+      if (jsonResult) return jsonResult;
+    }
+    return parseTextQuestions(raw);
+  }
+
+  const state = {
+    raw: '',
+    tab: 'build',
+    qIndex: 0,
+    picks: {},
+    finished: false,
+    questions: []
+  };
+
+  const el = {
+    rawInput: document.getElementById('rawInput'),
+    qCount: document.getElementById('qCount'),
+    qListWrap: document.getElementById('qListWrap'),
+    takeQuizBtn: document.getElementById('takeQuizBtn'),
+    clearBtn: document.getElementById('clearBtn'),
+    phoneScreen: document.getElementById('phoneScreen'),
+    tabBuildBtn: document.getElementById('tabBuildBtn'),
+    tabPreviewBtn: document.getElementById('tabPreviewBtn'),
+    viewBuild: document.getElementById('view-build'),
+    viewPreview: document.getElementById('view-preview')
+  };
+
+  document.getElementById('brandMark').innerHTML = lollyMark(26) + '<span class="lolly-brand-name">Lolly<span>Quiz</span></span>';
+  el.tabBuildBtn.innerHTML = ICONS.paste + ' Build';
+  el.tabPreviewBtn.innerHTML = ICONS.eye + ' Preview';
+  document.getElementById('loadExampleBtn').innerHTML = ICONS.paste + ' Load example';
+  el.clearBtn.innerHTML = ICONS.trash + ' Clear';
+  el.takeQuizBtn.innerHTML = ICONS.eye + ' Take quiz';
+
+  function setTab(tab) {
+    state.tab = tab;
+    el.tabBuildBtn.classList.toggle('active', tab === 'build');
+    el.tabPreviewBtn.classList.toggle('active', tab === 'preview');
+    el.viewBuild.classList.toggle('active', tab === 'build');
+    el.viewPreview.classList.toggle('active', tab === 'preview');
+    if (tab === 'preview') renderPreview();
+  }
+
+  function resetPreview() {
+    state.qIndex = 0;
+    state.picks = {};
+    state.finished = false;
+  }
+
+  function goPreview() {
+    resetPreview();
+    setTab('preview');
+  }
+
+  function updateQuestions() {
+    state.questions = parseQuestions(state.raw);
+    el.qCount.textContent = state.questions.length;
+    el.takeQuizBtn.disabled = state.questions.length === 0;
+    el.clearBtn.disabled = state.raw.length === 0;
+    renderQList();
+  }
+
+  function renderQList() {
+    if (state.questions.length === 0) {
+      el.qListWrap.innerHTML = '<div class="empty">' + ICONS.list +
+        '<div class="empty-title">Nothing to show yet</div>' +
+        '<div>Paste a question on the left and it\'ll show up here.</div></div>';
+      return;
+    }
+    el.qListWrap.innerHTML = '<div class="qlist">' + state.questions.map((q, i) =>
+      '<div class="qcard"><span class="qcard-num">Q' + (i + 1) + '</span>' +
+      '<div class="qcard-q">' + escapeHtml(q.question) + '</div>' +
+      '<div class="qcard-opts">' + q.options.map((o) =>
+        '<div class="qcard-opt' + (o.correct ? ' correct' : '') + '"><span class="dot"></span>' + escapeHtml(o.text) + '</div>'
+      ).join('') + '</div></div>'
+    ).join('') + '</div>';
+  }
+
+  function score() {
+    let n = 0;
+    state.questions.forEach((q, i) => {
+      const pick = state.picks[i];
+      if (pick !== undefined && q.options[pick] && q.options[pick].correct) n += 1;
+    });
+    return n;
+  }
+
+  function renderPreview() {
+    if (state.questions.length === 0) {
+      el.phoneScreen.innerHTML = '<div class="noq">' + lollyMark(36) +
+        '<div class="empty-title">Add some questions first</div>' +
+        '<div class="hint" style="margin-top:0">Head to Build and paste your quiz to try it here.</div>' +
+        '<button class="btn primary" id="goBuildBtn">' + ICONS.paste + ' Go to Build</button></div>';
+      document.getElementById('goBuildBtn').onclick = () => setTab('build');
+      return;
+    }
+
+    if (state.finished) {
+      const s = score();
+      const total = state.questions.length;
+      el.phoneScreen.innerHTML = '<div class="results">' +
+        swirlRing(s / total, 100, s + '/' + total, 'score') +
+        '<div class="results-title">Quiz complete</div>' +
+        '<div class="results-sub">You got ' + s + ' out of ' + total + ' right.</div>' +
+        '<div class="review-list">' + state.questions.map((q, i) => {
+          const pick = state.picks[i];
+          const gotRight = pick !== undefined && q.options[pick] && q.options[pick].correct;
+          const correctText = q.options.find((o) => o.correct).text;
+          const pickedText = pick !== undefined ? q.options[pick].text : 'No answer';
+          return '<div class="review-item"><div class="review-icon' + (gotRight ? '' : ' wrong') + '">' +
+            (gotRight ? ICONS.check : ICONS.x) + '</div><div class="review-text">' +
+            '<div class="review-q">' + escapeHtml(q.question) + '</div>' +
+            '<div class="review-answer' + (gotRight ? '' : ' wrong') + '">' +
+            (gotRight ? escapeHtml(pickedText) : escapeHtml(pickedText) + ' · correct: ' + escapeHtml(correctText)) +
+            '</div></div></div>';
+        }).join('') + '</div>' +
+        '<button class="quiz-primary-btn" id="retakeBtn">' + ICONS.rotate + ' Retake</button></div>';
+      document.getElementById('retakeBtn').onclick = () => { resetPreview(); renderPreview(); };
+      return;
+    }
+
+    const q = state.questions[state.qIndex];
+    const total = state.questions.length;
+    const pct = state.qIndex / total;
+
+    el.phoneScreen.innerHTML =
+      '<div class="phone-status"><div class="phone-status-brand">' + lollyMark(18) + ' Lolly</div>' +
+      swirlRing(pct, 44, (state.qIndex + 1) + '/' + total) + '</div>' +
+      '<div class="quiz-card"><div class="quiz-q">' + escapeHtml(q.question) + '</div>' +
+      '<div class="quiz-opts">' + q.options.map((o, oi) =>
+        '<button class="quiz-opt' + (state.picks[state.qIndex] === oi ? ' selected' : '') + '" data-oi="' + oi + '">' + escapeHtml(o.text) + '</button>'
+      ).join('') + '</div>' +
+      '<div class="quiz-footer">' +
+      '<button class="quiz-nav-btn" id="prevBtn" ' + (state.qIndex === 0 ? 'disabled' : '') + '>' + ICONS.chevronLeft + '</button>' +
+      '<button class="quiz-primary-btn" id="nextBtn" ' + (state.picks[state.qIndex] === undefined ? 'disabled' : '') + '>' +
+      (state.qIndex === total - 1 ? 'Finish' : 'Next') + ' ' + ICONS.chevronRight + '</button>' +
+      '<div style="width:38px"></div></div></div>';
+
+    el.phoneScreen.querySelectorAll('.quiz-opt').forEach((btn) => {
+      btn.onclick = () => {
+        state.picks[state.qIndex] = parseInt(btn.dataset.oi, 10);
+        renderPreview();
+      };
+    });
+    document.getElementById('prevBtn').onclick = () => {
+      if (state.qIndex > 0) { state.qIndex -= 1; renderPreview(); }
+    };
+    document.getElementById('nextBtn').onclick = () => {
+      if (state.picks[state.qIndex] === undefined) return;
+      if (state.qIndex === total - 1) { state.finished = true; } else { state.qIndex += 1; }
+      renderPreview();
+    };
+  }
+
+  el.rawInput.addEventListener('input', (e) => {
+    state.raw = e.target.value;
+    updateQuestions();
+  });
+
+  document.getElementById('loadExampleBtn').onclick = () => {
+    state.raw = EXAMPLE;
+    el.rawInput.value = EXAMPLE;
+    updateQuestions();
+  };
+
+  el.clearBtn.onclick = () => {
+    state.raw = '';
+    el.rawInput.value = '';
+    updateQuestions();
+  };
+
+  document.getElementById('importBtn').onclick = () => document.getElementById('fileInput').click();
+  document.getElementById('fileInput').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      state.raw = String(ev.target.result || '');
+      el.rawInput.value = state.raw;
+      updateQuestions();
+    };
+    reader.readAsText(f);
+  });
+
+  el.takeQuizBtn.onclick = goPreview;
+  el.tabBuildBtn.onclick = () => setTab('build');
+  el.tabPreviewBtn.onclick = goPreview;
+
+  updateQuestions();
+</script>
+
+</body>
+</html>
